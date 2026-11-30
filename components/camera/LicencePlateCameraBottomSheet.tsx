@@ -1,5 +1,6 @@
 import BottomSheet from '@gorhom/bottom-sheet'
 import { useTranslation } from 'react-i18next'
+import { View } from 'react-native'
 import { useSharedValue } from 'react-native-reanimated'
 
 import LicencePlateCameraBottomSheetAttachment from '@/components/camera/LicencePlateCameraBottomSheetAttachment'
@@ -7,6 +8,7 @@ import Field from '@/components/inputs/Field'
 import TextInput from '@/components/inputs/TextInput'
 import BottomSheetContent from '@/components/screen-layout/BottomSheet/BottomSheetContent'
 import Button from '@/components/shared/Button'
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 
 type Props = {
   licencePlate?: string
@@ -24,6 +26,7 @@ const LicencePlateCameraBottomSheet = ({
   const { t } = useTranslation()
 
   const animatedPosition = useSharedValue(0)
+  const keyboardHeight = useKeyboardHeight()
 
   return (
     <>
@@ -33,12 +36,7 @@ const LicencePlateCameraBottomSheet = ({
         onChangeLicencePlate={onChangeLicencePlate}
       />
 
-      <BottomSheet
-        handleComponent={null}
-        keyboardBehavior="interactive"
-        enableDynamicSizing
-        animatedPosition={animatedPosition}
-      >
+      <BottomSheet handleComponent={null} enableDynamicSizing animatedPosition={animatedPosition}>
         <BottomSheetContent className="g-2">
           <Field label="EČV">
             <TextInput
@@ -58,6 +56,10 @@ const LicencePlateCameraBottomSheet = ({
           >
             {t('scanLicencePlate.next')}
           </Button>
+
+          {/* The sheet is sized by its content, so this spacer enlarges the sheet by the keyboard
+              height and keeps the input and button visible right above the keyboard. */}
+          {keyboardHeight > 0 ? <View style={{ height: keyboardHeight }} /> : null}
         </BottomSheetContent>
       </BottomSheet>
     </>
