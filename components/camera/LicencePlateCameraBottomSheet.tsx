@@ -57,8 +57,6 @@ const LicencePlateCameraBottomSheet = ({
             {t('scanLicencePlate.next')}
           </Button>
 
-          {/* The sheet is sized by its content, so this spacer enlarges the sheet by the keyboard
-              height and keeps the input and button visible right above the keyboard. */}
           {keyboardHeight > 0 ? <View style={{ height: keyboardHeight }} /> : null}
         </BottomSheetContent>
       </BottomSheet>

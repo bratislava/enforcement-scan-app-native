@@ -2,6 +2,7 @@ import BottomSheet from '@gorhom/bottom-sheet'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { View } from 'react-native'
 import { useSharedValue } from 'react-native-reanimated'
 
 import PhotoBottomSheetAttachment from '@/components/camera/PhotoBottomSheetAttachment'
@@ -9,6 +10,7 @@ import TextInput from '@/components/inputs/TextInput'
 import BottomSheetContent from '@/components/screen-layout/BottomSheet/BottomSheetContent'
 import Button from '@/components/shared/Button'
 import Typography from '@/components/shared/Typography'
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { useOffenceStoreContext } from '@/state/OffenceStore/useOffenceStoreContext'
 import { useSetOffenceState } from '@/state/OffenceStore/useSetOffenceState'
 
@@ -27,6 +29,7 @@ const ZoneCameraBottomSheet = ({ hasPhoto, isLoading, takePicture }: Props) => {
   const [tag, setTag] = useState('')
 
   const animatedPosition = useSharedValue(0)
+  const keyboardHeight = useKeyboardHeight()
 
   const selectPicture = () => router.push('/scan/licence-plate-camera')
 
@@ -41,12 +44,7 @@ const ZoneCameraBottomSheet = ({ hasPhoto, isLoading, takePicture }: Props) => {
         <PhotoBottomSheetAttachment animatedPosition={animatedPosition} onRetake={retakePicture} />
       ) : null}
 
-      <BottomSheet
-        handleComponent={null}
-        keyboardBehavior="interactive"
-        enableDynamicSizing
-        animatedPosition={animatedPosition}
-      >
+      <BottomSheet handleComponent={null} enableDynamicSizing animatedPosition={animatedPosition}>
         <BottomSheetContent className="g-2">
           {hasPhoto ? (
             <>
@@ -75,6 +73,8 @@ const ZoneCameraBottomSheet = ({ hasPhoto, isLoading, takePicture }: Props) => {
               </Button>
             </>
           )}
+
+          {keyboardHeight > 0 ? <View style={{ height: keyboardHeight }} /> : null}
         </BottomSheetContent>
       </BottomSheet>
     </>
