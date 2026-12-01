@@ -42,6 +42,7 @@ const LicencePlateCameraBottomSheet = ({
         <BottomSheetContent className="g-2">
           <Field label="EČV">
             <TextInput
+              isInsideBottomSheet
               className="h-auto text-center font-source-500medium text-[62px]"
               accessibilityLabel={t('scanLicencePlate.licencePlate')}
               value={licencePlate}

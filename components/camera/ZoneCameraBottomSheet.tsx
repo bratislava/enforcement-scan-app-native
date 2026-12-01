@@ -65,6 +65,7 @@ const ZoneCameraBottomSheet = ({ hasPhoto, isLoading, takePicture }: Props) => {
               <Typography variant="h2">{t('zone.takePictureTitle')}</Typography>
 
               <TextInput
+                isInsideBottomSheet
                 value={tag}
                 placeholder={t('zone.tag.placeholder')}
                 onChangeText={(newTag) => setTag(newTag)}
