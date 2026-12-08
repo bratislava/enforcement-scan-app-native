@@ -14,14 +14,13 @@ import MapZones from '@/components/map/MapZones'
 import SignChooserModal, { SignChoice } from '@/components/map/SignChooserModal'
 import ContinueButton from '@/components/navigation/ContinueButton'
 import ScreenView from '@/components/screen-layout/ScreenView'
-import Button from '@/components/shared/Button'
 import FlexRow from '@/components/shared/FlexRow'
 import Panel from '@/components/shared/Panel'
 import Typography from '@/components/shared/Typography'
 import { useQueryWithFocusRefetch } from '@/hooks/useQueryWithFocusRefetch'
 import { Arcgis } from '@/modules/arcgis/types'
-import { getZoneSignPhotosOptions } from '@/modules/backend/constants/queryOptions'
-import { ResponseZoneSignPhotoPropertiesDto } from '@/modules/backend/openapi-generated'
+import { getZoneSignPassportPhotoOptions } from '@/modules/backend/constants/queryOptions'
+import { ResponseZoneSignPassportPhotoDtoPhoto } from '@/modules/backend/openapi-generated'
 import { CITY_BOUNDS, MAP_CENTER, MAP_STYLE_URL } from '@/modules/map/constants'
 import { useGetNearestSign } from '@/modules/map/hooks/useGetNearestSign'
 import { calculateDistance } from '@/modules/map/utils/calculateDistance'
@@ -80,17 +79,17 @@ type SelectedSignSummaryProps = {
   isLoading: boolean
   sign?: SignPointFeature
   distance: number | null
-  todayPhoto?: ResponseZoneSignPhotoPropertiesDto
+  passportPhoto?: ResponseZoneSignPassportPhotoDtoPhoto | null
 }
 
 /**
- * Selected sign with its distance and, when the inspector photographed it today, a thumbnail
+ * Selected sign with its distance and, when the sign has a passport photo, its thumbnail and date
  */
 const SelectedSignSummary = ({
   isLoading,
   sign,
   distance,
-  todayPhoto,
+  passportPhoto,
 }: SelectedSignSummaryProps) => {
   const { t } = useTranslation()
 
@@ -102,11 +101,11 @@ const SelectedSignSummary = ({
   return (
     // announce the selection change to screen readers
     <FlexRow className="items-center justify-start g-3" accessibilityLiveRegion="polite">
-      {todayPhoto ? (
+      {passportPhoto ? (
         <Image
           testID="zoneSignThumbnail"
-          accessibilityLabel={t('zone.sign.todayPhoto')}
-          source={{ uri: createUrlFromImageObject(todayPhoto) }}
+          accessibilityLabel={t('zone.passport.pill')}
+          source={{ uri: createUrlFromImageObject(passportPhoto) }}
           className="h-16 w-16 rounded border border-divider"
         />
       ) : null}
@@ -116,9 +115,11 @@ const SelectedSignSummary = ({
           {getSignTitle(t, sign)}
         </Typography>
         {distanceText ? <Typography numberOfLines={1}>{distanceText}</Typography> : null}
-        {todayPhoto ? (
+        {passportPhoto ? (
           <Typography variant="small" numberOfLines={1} className="text-placeholder">
-            {t('zone.sign.todayPhotoInfo', { tag: todayPhoto.tag ?? '' })}
+            {t('zone.sign.passportPhotoInfo', {
+              date: new Date(passportPhoto.createdAt).toLocaleDateString('sk-SK'),
+            })}
           </Typography>
         ) : null}
       </View>
@@ -193,21 +194,14 @@ const ZoneSignScreen = () => {
     [signData, selectedSignId],
   )
 
-  // the inspector's own photos from today (the backend returns only those), latest one of the selected sign
-  const { data: todayPhotos, isPending: isTodayPhotosPending } = useQueryWithFocusRefetch(
-    getZoneSignPhotosOptions(),
-  )
-  const todaySignPhoto = useMemo(
-    () =>
-      todayPhotos?.photos
-        .filter((photo) => !!selectedSignId && photo.globalId === selectedSignId)
-        .sort((a, b) => b.id - a.id)[0],
-    [todayPhotos, selectedSignId],
+  // only shown as a thumbnail, the inspector always takes a new zone photo
+  const { data: passportPhoto } = useQueryWithFocusRefetch(
+    getZoneSignPassportPhotoOptions(selectedSignId),
   )
 
-  // with a photo the camera screen shows it for confirmation, without one it opens the camera
-  const goToCamera = (zonePhoto?: ResponseZoneSignPhotoPropertiesDto) => {
-    setOffenceState({ zonePhoto })
+  const goToCamera = () => {
+    // a zone photo kept from the previous offence must not skip the camera
+    setOffenceState({ zonePhoto: undefined })
     router.push(ZONE_PHOTO_CAMERA_ROUTE)
   }
 
@@ -317,7 +311,7 @@ const ZoneSignScreen = () => {
           isLoading={!signData}
           sign={selectedSign}
           distance={selectedSignDistance}
-          todayPhoto={todaySignPhoto}
+          passportPhoto={passportPhoto}
         />
 
         {warnings.length > 0 ? (
@@ -336,34 +330,7 @@ const ZoneSignScreen = () => {
           </Typography>
         ) : null}
 
-        {todaySignPhoto ? (
-          // the sign was already photographed today: reuse that photo or take a new one
-          <FlexRow className="g-3">
-            <Button
-              testID="addPhoto"
-              variant="secondary"
-              className="flex-1"
-              onPress={() => goToCamera()}
-            >
-              {t('zone.sign.newPhoto')}
-            </Button>
-            <Button
-              testID="useZonePhoto"
-              className="flex-1"
-              onPress={() => goToCamera(todaySignPhoto)}
-            >
-              {t('zone.sign.useTodayPhoto')}
-            </Button>
-          </FlexRow>
-        ) : (
-          <ContinueButton
-            testID="confirmZoneSign"
-            // wait for today's photos, otherwise a photo of a sign taken today can be taken again
-            // before the "Použiť fotku" option appears (a failed request stops pending and allows Continue)
-            disabled={!selectedSignId || isTodayPhotosPending}
-            onPress={() => goToCamera()}
-          />
-        )}
+        <ContinueButton testID="confirmZoneSign" disabled={!selectedSignId} onPress={goToCamera} />
       </View>
 
       <SignChooserModal

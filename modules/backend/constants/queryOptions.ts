@@ -9,6 +9,16 @@ export const getZoneSignPhotosOptions = () =>
     select: (res) => res.data,
   })
 
+// latest passport photo of one zone sign, from any inspector and any day
+export const getZoneSignPassportPhotoOptions = (globalId?: string) =>
+  queryOptions({
+    queryKey: ['ZoneSignPassportPhoto', globalId],
+    queryFn: globalId
+      ? () => clientApi.scanControllerGetLatestZoneSignPassportPhoto(globalId)
+      : skipToken,
+    select: (res) => res.data.photo,
+  })
+
 export const getVehiclePropertiesOptions = (ecv?: string) =>
   queryOptions({
     queryKey: ['VehicleProperties', ecv],

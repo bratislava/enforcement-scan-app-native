@@ -60,6 +60,8 @@ const AppRoute = () => {
     }) => clientApi.scanControllerCreateZoneSignPhoto(file, globalId, tag, lat, long, isPassport),
     onSuccess: async () => {
       await queryClient.resetQueries({ queryKey: getZoneSignPhotosOptions().queryKey })
+      // a new passport photo replaces the thumbnail on the sign screen
+      await queryClient.invalidateQueries({ queryKey: ['ZoneSignPassportPhoto'] })
     },
   })
 

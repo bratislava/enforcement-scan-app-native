@@ -1301,6 +1301,132 @@ export interface ResponseVehiclePropertiesItemDto {
 /**
  *
  * @export
+ * @interface ResponseZoneSignPassportPhotoDto
+ */
+export interface ResponseZoneSignPassportPhotoDto {
+  /**
+   *
+   * @type {ResponseZoneSignPassportPhotoDtoPhoto}
+   * @memberof ResponseZoneSignPassportPhotoDto
+   */
+  photo: ResponseZoneSignPassportPhotoDtoPhoto | null
+}
+
+/**
+ * The latest passport photo of the zone sign, or null when the sign has no passport photo.
+ * @export
+ * @interface ResponseZoneSignPassportPhotoDtoPhoto
+ */
+export interface ResponseZoneSignPassportPhotoDtoPhoto {
+  /**
+   * UUID of zone sign from GIS data.
+   * @type {string}
+   * @memberof ResponseZoneSignPassportPhotoDtoPhoto
+   */
+  globalId?: string | null
+  /**
+   * Arbitrary info about image, e.g. UDR number.
+   * @type {string}
+   * @memberof ResponseZoneSignPassportPhotoDtoPhoto
+   */
+  tag?: string | null
+  /**
+   * Latitude of image.
+   * @type {number}
+   * @memberof ResponseZoneSignPassportPhotoDtoPhoto
+   */
+  lat?: number | null
+  /**
+   * Longitude of image.
+   * @type {number}
+   * @memberof ResponseZoneSignPassportPhotoDtoPhoto
+   */
+  long?: number | null
+  /**
+   * Flag indicating whether the inspector marked the image as a passport photo of the zone sign. Defaults to false.
+   * @type {boolean}
+   * @memberof ResponseZoneSignPassportPhotoDtoPhoto
+   */
+  isPassportPhoto?: boolean
+  /**
+   *
+   * @type {string}
+   * @memberof ResponseZoneSignPassportPhotoDtoPhoto
+   */
+  photoUrl?: string | null
+  /**
+   * ID of the record in database.
+   * @type {number}
+   * @memberof ResponseZoneSignPassportPhotoDtoPhoto
+   */
+  id: number
+  /**
+   * When the passport photo was uploaded.
+   * @type {string}
+   * @memberof ResponseZoneSignPassportPhotoDtoPhoto
+   */
+  createdAt: string
+}
+
+/**
+ *
+ * @export
+ * @interface ResponseZoneSignPassportPhotoPropertiesDto
+ */
+export interface ResponseZoneSignPassportPhotoPropertiesDto {
+  /**
+   * UUID of zone sign from GIS data.
+   * @type {string}
+   * @memberof ResponseZoneSignPassportPhotoPropertiesDto
+   */
+  globalId?: string | null
+  /**
+   * Arbitrary info about image, e.g. UDR number.
+   * @type {string}
+   * @memberof ResponseZoneSignPassportPhotoPropertiesDto
+   */
+  tag?: string | null
+  /**
+   * Latitude of image.
+   * @type {number}
+   * @memberof ResponseZoneSignPassportPhotoPropertiesDto
+   */
+  lat?: number | null
+  /**
+   * Longitude of image.
+   * @type {number}
+   * @memberof ResponseZoneSignPassportPhotoPropertiesDto
+   */
+  long?: number | null
+  /**
+   * Flag indicating whether the inspector marked the image as a passport photo of the zone sign. Defaults to false.
+   * @type {boolean}
+   * @memberof ResponseZoneSignPassportPhotoPropertiesDto
+   */
+  isPassportPhoto?: boolean
+  /**
+   *
+   * @type {string}
+   * @memberof ResponseZoneSignPassportPhotoPropertiesDto
+   */
+  photoUrl?: string | null
+  /**
+   * ID of the record in database.
+   * @type {number}
+   * @memberof ResponseZoneSignPassportPhotoPropertiesDto
+   */
+  id: number
+  /**
+   * When the passport photo was uploaded.
+   * @type {string}
+   * @memberof ResponseZoneSignPassportPhotoPropertiesDto
+   */
+  createdAt: string
+}
+
+/**
+ *
+ * @export
  * @interface ResponseZoneSignPhotoDto
  */
 export interface ResponseZoneSignPhotoDto {
@@ -3415,6 +3541,51 @@ export const ScansAndOffencesApiAxiosParamCreator = function (configuration?: Co
       }
     },
     /**
+     * Returns the latest photo of the zone sign that an inspector marked as a passport photo, from any inspector and any day. Returns `photo: null` when the sign has no passport photo.
+     * @summary Get the latest passport photo of a zone sign
+     * @param {string} globalId UUID of zone sign from GIS data.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    scanControllerGetLatestZoneSignPassportPhoto: async (
+      globalId: string,
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'globalId' is not null or undefined
+      assertParamExists('scanControllerGetLatestZoneSignPassportPhoto', 'globalId', globalId)
+      const localVarPath = `/scan/zone-sign/{globalId}/passport-photo`.replace(
+        `{${'globalId'}}`,
+        encodeURIComponent(String(globalId)),
+      )
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL)
+      let baseOptions
+      if (configuration) {
+        baseOptions = configuration.baseOptions
+      }
+
+      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options }
+      const localVarHeaderParameter = {} as any
+      const localVarQueryParameter = {} as any
+
+      // authentication bearer required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter)
+      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {}
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      }
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      }
+    },
+    /**
      * Search for offences based on provided parameters. This endpoint is typically used to detect potential duplicities within the last two weeks by supplying ECV and GPS coordinates.
      * @summary Find offences matching given filters
      * @param {string} ecv Vehicle license plate.
@@ -3845,6 +4016,37 @@ export const ScansAndOffencesApiFp = function (configuration?: Configuration) {
         )(axios, localVarOperationServerBasePath || basePath)
     },
     /**
+     * Returns the latest photo of the zone sign that an inspector marked as a passport photo, from any inspector and any day. Returns `photo: null` when the sign has no passport photo.
+     * @summary Get the latest passport photo of a zone sign
+     * @param {string} globalId UUID of zone sign from GIS data.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async scanControllerGetLatestZoneSignPassportPhoto(
+      globalId: string,
+      options?: RawAxiosRequestConfig,
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<ResponseZoneSignPassportPhotoDto>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.scanControllerGetLatestZoneSignPassportPhoto(
+          globalId,
+          options,
+        )
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0
+      const localVarOperationServerBasePath =
+        operationServerMap['ScansAndOffencesApi.scanControllerGetLatestZoneSignPassportPhoto']?.[
+          localVarOperationServerIndex
+        ]?.url
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath)
+    },
+    /**
      * Search for offences based on provided parameters. This endpoint is typically used to detect potential duplicities within the last two weeks by supplying ECV and GPS coordinates.
      * @summary Find offences matching given filters
      * @param {string} ecv Vehicle license plate.
@@ -4124,6 +4326,21 @@ export const ScansAndOffencesApiFactory = function (
         .then((request) => request(axios, basePath))
     },
     /**
+     * Returns the latest photo of the zone sign that an inspector marked as a passport photo, from any inspector and any day. Returns `photo: null` when the sign has no passport photo.
+     * @summary Get the latest passport photo of a zone sign
+     * @param {string} globalId UUID of zone sign from GIS data.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    scanControllerGetLatestZoneSignPassportPhoto(
+      globalId: string,
+      options?: RawAxiosRequestConfig,
+    ): AxiosPromise<ResponseZoneSignPassportPhotoDto> {
+      return localVarFp
+        .scanControllerGetLatestZoneSignPassportPhoto(globalId, options)
+        .then((request) => request(axios, basePath))
+    },
+    /**
      * Search for offences based on provided parameters. This endpoint is typically used to detect potential duplicities within the last two weeks by supplying ECV and GPS coordinates.
      * @summary Find offences matching given filters
      * @param {string} ecv Vehicle license plate.
@@ -4308,6 +4525,23 @@ export class ScansAndOffencesApi extends BaseAPI {
   ) {
     return ScansAndOffencesApiFp(this.configuration)
       .scanControllerCreateZoneSignPhoto(file, globalId, tag, lat, _long, isPassportPhoto, options)
+      .then((request) => request(this.axios, this.basePath))
+  }
+
+  /**
+   * Returns the latest photo of the zone sign that an inspector marked as a passport photo, from any inspector and any day. Returns `photo: null` when the sign has no passport photo.
+   * @summary Get the latest passport photo of a zone sign
+   * @param {string} globalId UUID of zone sign from GIS data.
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   * @memberof ScansAndOffencesApi
+   */
+  public scanControllerGetLatestZoneSignPassportPhoto(
+    globalId: string,
+    options?: RawAxiosRequestConfig,
+  ) {
+    return ScansAndOffencesApiFp(this.configuration)
+      .scanControllerGetLatestZoneSignPassportPhoto(globalId, options)
       .then((request) => request(this.axios, this.basePath))
   }
 

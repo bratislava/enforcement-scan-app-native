@@ -31,36 +31,12 @@ appId: com.bratislava.enforcement
     visible:
       id: selectedZoneSign
     timeout: 10000
-# Will wait for today's photos (Continue becomes enabled, or the today photo buttons appear)
-- extendedWaitUntil:
-    notVisible:
-      id: confirmZoneSign
-      enabled: false
-    timeout: 10000
-# Sign already photographed today: reuse that photo
-- runFlow:
-    when:
-      visible:
-        id: useZonePhoto
-    commands:
-      - tapOn:
-          id: useZonePhoto
-# No photo of the sign today: open the camera
-- runFlow:
-    when:
-      visible:
-        id: confirmZoneSign
-    commands:
-      - tapOn:
-          id: confirmZoneSign
-# Will add zone photo (the reused photo is shown without the camera)
-- runFlow:
-    when:
-      visible:
-        id: takePicture
-    commands:
-      - tapOn:
-          id: takePicture
+# Continue opens the camera, the sign's passport photo is only a thumbnail
+- tapOn:
+    id: confirmZoneSign
+# Will add zone photo
+- tapOn:
+    id: takePicture
 - extendedWaitUntil:
     visible:
       id: confirmPicture
